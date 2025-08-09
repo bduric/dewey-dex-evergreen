@@ -1,0 +1,267 @@
+{
+  "info": {
+    "name": "Library Catalog - Recommendation API",
+    "description": "Collection for testing the recommendation API endpoints",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Get Similar Items",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/recommendations/similar/catalog_001?limit=5",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "recommendations", "similar", "catalog_001"],
+          "query": [
+            {
+              "key": "limit",
+              "value": "5",
+              "description": "Maximum number of recommendations to return"
+            }
+          ]
+        },
+        "description": "Get items similar to a specified catalog item based on content similarity"
+      },
+      "response": []
+    },
+    {
+      "name": "Get Personalized Recommendations",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{authToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/recommendations/for-you?limit=10",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "recommendations", "for-you"],
+          "query": [
+            {
+              "key": "limit",
+              "value": "10",
+              "description": "Maximum number of recommendations to return"
+            }
+          ]
+        },
+        "description": "Get personalized recommendations for the authenticated user based on their interests and borrowing history"
+      },
+      "response": []
+    },
+    {
+      "name": "Get Top Titles",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/recommendations/top-titles?limit=10&externalRatings=true",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "recommendations", "top-titles"],
+          "query": [
+            {
+              "key": "limit",
+              "value": "10",
+              "description": "Maximum number of recommendations to return"
+            },
+            {
+              "key": "externalRatings",
+              "value": "true",
+              "description": "Whether to enhance results with external ratings"
+            }
+          ]
+        },
+        "description": "Get popular items based on ratings and popularity"
+      },
+      "response": []
+    },
+    {
+      "name": "Get Recommendations By Category",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/recommendations/by-category/Fiction?limit=10",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "recommendations", "by-category", "Fiction"],
+          "query": [
+            {
+              "key": "limit",
+              "value": "10",
+              "description": "Maximum number of recommendations to return"
+            }
+          ]
+        },
+        "description": "Get recommendations for a specific category or genre"
+      },
+      "response": []
+    },
+    {
+      "name": "Get Trending Items",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/recommendations/trending?limit=10&days=30",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "recommendations", "trending"],
+          "query": [
+            {
+              "key": "limit",
+              "value": "10",
+              "description": "Maximum number of recommendations to return"
+            },
+            {
+              "key": "days",
+              "value": "30",
+              "description": "Number of days to consider for 'recent' items"
+            }
+          ]
+        },
+        "description": "Get trending items based on recency and popularity"
+      },
+      "response": []
+    },
+    {
+      "name": "Enhance Item With External Ratings",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/recommendations/enhance/catalog_001",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "recommendations", "enhance", "catalog_001"]
+        },
+        "description": "Enhances a catalog item with external ratings from sources like Goodreads"
+      },
+      "response": []
+    },
+    {
+      "name": "Legacy - Get Similar Items",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/recommendations/similar/catalog_001?limit=5",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "recommendations", "similar", "catalog_001"],
+          "query": [
+            {
+              "key": "limit",
+              "value": "5",
+              "description": "Maximum number of recommendations to return"
+            }
+          ]
+        },
+        "description": "Legacy endpoint for getting similar items (backward compatibility)"
+      },
+      "response": []
+    },
+    {
+      "name": "Legacy - Get Personalized Recommendations",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{authToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/recommendations/personalized?limit=10",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "recommendations", "personalized"],
+          "query": [
+            {
+              "key": "limit",
+              "value": "10",
+              "description": "Maximum number of recommendations to return"
+            }
+          ]
+        },
+        "description": "Legacy endpoint for getting personalized recommendations (backward compatibility)"
+      },
+      "response": []
+    },
+    {
+      "name": "Legacy - Get Popular Items",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/recommendations/popular?limit=10&externalRatings=true",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "recommendations", "popular"],
+          "query": [
+            {
+              "key": "limit",
+              "value": "10",
+              "description": "Maximum number of recommendations to return"
+            },
+            {
+              "key": "externalRatings",
+              "value": "true",
+              "description": "Whether to enhance results with external ratings"
+            }
+          ]
+        },
+        "description": "Legacy endpoint for getting popular items (backward compatibility)"
+      },
+      "response": []
+    },
+    {
+      "name": "Legacy - Get Recommendations By Category",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/recommendations/category/Fiction?limit=10",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "recommendations", "category", "Fiction"],
+          "query": [
+            {
+              "key": "limit",
+              "value": "10",
+              "description": "Maximum number of recommendations to return"
+            }
+          ]
+        },
+        "description": "Legacy endpoint for getting recommendations by category (backward compatibility)"
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [""]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [""]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001",
+      "type": "string"
+    },
+    {
+      "key": "authToken",
+      "value": "your-auth-token-here",
+      "type": "string"
+    }
+  ]
+}

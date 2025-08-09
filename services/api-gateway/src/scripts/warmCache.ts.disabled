@@ -1,0 +1,60 @@
+/**
+ * Cache warming script for the DeweyDex application
+ * 
+ * This script pre-loads frequently accessed data into the Redis cache
+ * to improve application performance and reduce load on the ILS system.
+ */
+
+import { CatalogService } from '../services/CatalogService';
+import { CacheService } from '../services/cache.service';
+import { logger } from '../utils/logger';
+
+// Most popular categories based on user access patterns
+const POPULAR_CATEGORIES = [
+  'Science Fiction',
+  'Fantasy',
+  'Classic',
+  'Fiction',
+  'Romance',
+  'Mystery',
+  'Thriller',
+  'Biography',
+  'History',
+  'Children'
+];
+
+/**
+ * Warm the cache with frequently accessed data
+ */
+async function warmCache(): Promise<void> {
+  try {
+    logger.info('Starting cache warming process');
+    
+    const startTime = Date.now();
+    const cacheService = new CacheService();
+    const catalogService = new CatalogService(cacheService);
+    
+    // Warm up category caches
+    logger.info(`Warming cache for ${POPULAR_CATEGORIES.length} popular categories`);
+    await catalogService.warmFrequentCategories(POPULAR_CATEGORIES);
+    
+    // Warm up new arrivals
+    logger.info('Warming cache for new arrivals');
+    await catalogService.getNewArrivals();
+    
+    // Warm up top titles
+    logger.info('Warming cache for top titles');
+    await catalogService.getTopTitles();
+    
+    const duration = (Date.now() - startTime) / 1000;
+    logger.info(`Cache warming completed in ${duration.toFixed(2)} seconds`);
+    
+    process.exit(0);
+  } catch (error) {
+    logger.error('Error during cache warming', { error });
+    process.exit(1);
+  }
+}
+
+// Execute the cache warming function
+warmCache();

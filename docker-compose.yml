@@ -1,0 +1,92 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database (shared with Evergreen)
+  postgres:
+    image: postgres:15
+    container_name: deweydx-postgres
+    environment:
+      POSTGRES_DB: evergreen
+      POSTGRES_USER: evergreen
+      POSTGRES_PASSWORD: evergreen_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/migrations:/docker-entrypoint-initdb.d
+    networks:
+      - deweydx-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U evergreen -d evergreen"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: deweydx-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - deweydx-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # Your existing backend as API Gateway
+  api-gateway:
+    build: 
+      context: ./services/api-gateway
+      dockerfile: Dockerfile
+    container_name: deweydx-api-gateway
+    ports:
+      - "3001:3000"
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://postgres:postgres@host.docker.internal:5433/dewey_dex
+      - REDIS_URL=redis://redis:6379
+      - PORT=3000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - deweydx-network
+    volumes:
+      - ./services/api-gateway/src:/app/src:cached
+      - ./services/api-gateway/package.json:/app/package.json:cached
+      - ./services/api-gateway/tsconfig.json:/app/tsconfig.json:cached
+
+  # Your existing frontend
+  web-app:
+    build:
+      context: ./web-app
+      dockerfile: Dockerfile.dev
+    container_name: deweydx-web
+    ports:
+      - "3002:5173"
+    environment:
+      - VITE_API_URL=http://localhost:3001/api
+      - REACT_APP_API_URL=http://localhost:3001
+      - REACT_APP_ENVIRONMENT=development
+    depends_on:
+      - api-gateway
+    networks:
+      - deweydx-network
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  deweydx-network:
+    driver: bridge
+    name: deweydx-network

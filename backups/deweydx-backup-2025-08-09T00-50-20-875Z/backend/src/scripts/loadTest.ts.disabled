@@ -1,0 +1,182 @@
+/**
+ * Load testing script for critical API endpoints
+ * Uses autocannon for HTTP benchmarking
+ */
+
+import autocannon, { Result } from 'autocannon';
+import fs from 'fs';
+import path from 'path';
+import { logger } from '../utils/logger';
+
+/**
+ * Test configuration
+ */
+interface TestConfig {
+  name: string;
+  url: string;
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE';
+  headers?: Record<string, string>;
+  body?: any;
+  duration: number;
+  connections: number;
+  pipelining: number;
+}
+
+/**
+ * Test scenarios
+ */
+const testScenarios: TestConfig[] = [
+  {
+    name: 'Get catalog item',
+    url: 'http://localhost:3000/api/catalog/items/1',
+    method: 'GET',
+    duration: 10,
+    connections: 10,
+    pipelining: 1
+  },
+  {
+    name: 'Search catalog',
+    url: 'http://localhost:3000/api/catalog/search?q=fiction',
+    method: 'GET',
+    duration: 10,
+    connections: 10,
+    pipelining: 1
+  },
+  {
+    name: 'Get new arrivals',
+    url: 'http://localhost:3000/api/catalog/new-arrivals',
+    method: 'GET',
+    duration: 10,
+    connections: 10,
+    pipelining: 1
+  },
+  {
+    name: 'Get recommendations',
+    url: 'http://localhost:3000/api/recommendations/for-you',
+    method: 'GET',
+    headers: {
+      'Authorization': 'Bearer test-token'
+    },
+    duration: 10,
+    connections: 10,
+    pipelining: 1
+  },
+  {
+    name: 'Conversational search',
+    url: 'http://localhost:3000/api/search/conversation',
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer test-token'
+    },
+    body: JSON.stringify({
+      query: 'I want a science fiction book about space travel'
+    }),
+    duration: 10,
+    connections: 5,
+    pipelining: 1
+  }
+];
+
+/**
+ * Run a load test for a specific scenario
+ * @param config Test configuration
+ * @returns Test result
+ */
+async function runLoadTest(config: TestConfig): Promise<Result> {
+  logger.info(`Starting load test: ${config.name}`);
+  
+  const instance = autocannon({
+    url: config.url,
+    method: config.method,
+    headers: config.headers,
+    body: config.body,
+    duration: config.duration,
+    connections: config.connections,
+    pipelining: config.pipelining,
+    timeout: 10,
+    title: config.name
+  });
+  
+  // Log progress
+  autocannon.track(instance, { renderProgressBar: true });
+  
+  // Return a promise that resolves with the result
+  return new Promise((resolve) => {
+    instance.on('done', (result) => {
+      resolve(result);
+    });
+  });
+}
+
+/**
+ * Save test results to a file
+ * @param results Test results
+ */
+function saveResults(results: Record<string, Result>): void {
+  const timestamp = new Date().toISOString().replace(/:/g, '-');
+  const resultsDir = path.join(__dirname, '../../test-results');
+  
+  // Create directory if it doesn't exist
+  if (!fs.existsSync(resultsDir)) {
+    fs.mkdirSync(resultsDir, { recursive: true });
+  }
+  
+  // Save results to file
+  const filePath = path.join(resultsDir, `load-test-${timestamp}.json`);
+  fs.writeFileSync(filePath, JSON.stringify(results, null, 2));
+  
+  logger.info(`Test results saved to ${filePath}`);
+}
+
+/**
+ * Generate a report from test results
+ * @param results Test results
+ */
+function generateReport(results: Record<string, Result>): void {
+  logger.info('=== Load Test Report ===');
+  
+  Object.entries(results).forEach(([name, result]) => {
+    logger.info(`\n== ${name} ==`);
+    logger.info(`Requests: ${result.requests.total}`);
+    logger.info(`Throughput: ${result.requests.average} req/sec`);
+    logger.info(`Latency (avg): ${result.latency.average.toFixed(2)} ms`);
+    logger.info(`Latency (p95): ${result.latency.p95.toFixed(2)} ms`);
+    logger.info(`Errors: ${result.errors}`);
+    logger.info(`Timeouts: ${result.timeouts}`);
+    logger.info(`Status codes: ${JSON.stringify(result.statusCodeStats)}`);
+  });
+}
+
+/**
+ * Run all load tests
+ */
+async function runAllTests(): Promise<void> {
+  const results: Record<string, Result> = {};
+  
+  for (const scenario of testScenarios) {
+    try {
+      const result = await runLoadTest(scenario);
+      results[scenario.name] = result;
+    } catch (error) {
+      logger.error(`Error running load test for ${scenario.name}`, { error });
+    }
+  }
+  
+  // Generate report
+  generateReport(results);
+  
+  // Save results to file
+  saveResults(results);
+}
+
+// Run all tests
+runAllTests()
+  .then(() => {
+    logger.info('All load tests completed');
+    process.exit(0);
+  })
+  .catch((error) => {
+    logger.error('Error running load tests', { error });
+    process.exit(1);
+  });
